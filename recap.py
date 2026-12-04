@@ -80,24 +80,30 @@ def claude(home, year):
         yield s
 
 
+def when(d):
+    return datetime.fromisoformat(str(d.get("timestamp")).replace("Z", "+00:00"))
+
+
 def codex(home, year):
     for path in sorted(glob.glob(str(home / ".codex/sessions/**/*.jsonl*"), recursive=True) + glob.glob(str(home / ".codex/archived_sessions/*.jsonl*"))):
-        s, model, last, person = {"id": "codex:" + Path(path).name[:60], "tool": "Codex", "project": "", "prompts": [], "models": {}}, "?", 0, True
+        s, model, last, person, born = {"id": "codex:" + Path(path).name[:60], "tool": "Codex", "project": "", "prompts": [], "models": {}}, "?", 0, True, None
         for d in lines(path, year):
             p, kind = d.get("payload") if isinstance(d.get("payload"), dict) else {}, d.get("type")
             if kind == "session_meta" and not s["project"]:
                 s["id"], s["project"] = "codex:" + str(p.get("id")), os.path.basename(str(p.get("cwd") or "").rstrip("/"))
                 person = isinstance(p.get("source"), str) and p["source"] != "exec"       # not a script, not a subagent
+                if p.get("forked_from_id") or p.get("parent_id"):       # a fork starts with a copy of its parent: those lines are not its own
+                    born = when(d)
             elif kind == "turn_context":
                 model = p.get("model") or model
             elif kind == "response_item" and p.get("type") == "message" and p.get("role") == "user" and person and typed(p.get("content")):
                 s["prompts"].append(d.get("timestamp"))
             elif kind == "event_msg" and p.get("type") == "token_count" and isinstance(p.get("info"), dict):
                 total, day = (p["info"].get("total_token_usage") or {}).get("total_tokens") or 0, str(d.get("timestamp"))[:10]
-                if total > last:
+                if total > last and not (born and when(d) - born <= timedelta(seconds=2)):
                     s["models"].setdefault(model, {}).setdefault(day, 0)
                     s["models"][model][day] += total - last
-                    last = total
+                last = max(last, total)
         yield s
 
 

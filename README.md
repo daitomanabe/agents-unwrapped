@@ -35,7 +35,7 @@ Python 3.9+, standard library only. `zstd` is used for compressed Codex logs, wh
 - No conversation text is collected. Project names are left out unless you ask with `--names`. Look at `wrapped.json` before you post. Git ignores `wrapped.*`, images, video and sound.
 - Only read machines that are yours.
 - Agents delete old logs (Claude Code after 30 days by default), so a year may be incomplete. Keep the logs longer, or run this every month.
-- The numbers are rough. They come from logs, not invoices. Tokens include cached reads, and a forked Codex session brings its parent's tokens with it.
+- The numbers are rough. They come from logs, not invoices. Tokens include cached reads. A forked Codex session starts with a copy of its parent; that copy is not counted again.
 
 Not affiliated with any of the tools named here. MIT License.
 
