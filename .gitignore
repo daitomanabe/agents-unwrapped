@@ -1,0 +1,14 @@
+# your data, and what you make from it
+wrapped.*
+*.png
+*.jpg
+*.mp4
+*.mov
+*.gif
+*.wav
+*.mp3
+/out/
+/local/
+
+__pycache__/
+.DS_Store

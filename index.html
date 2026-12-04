@@ -1,0 +1,46 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agents unwrapped</title>
+<style>
+  * { box-sizing: border-box; margin: 0 }
+  body { background: #0b0b0c; color: #f4f1ea; font: 18px/1.4 system-ui, sans-serif; height: 100vh; display: grid; place-items: center; cursor: pointer }
+  main { width: min(100vw, 56.25vh); aspect-ratio: 9/16; padding: 9%; display: flex; flex-direction: column; justify-content: center; gap: .8em; overflow: hidden; container-type: inline-size }
+  h2 { font-size: 5cqw; font-weight: 500; opacity: .7 }
+  .big { font-size: 17cqw; font-weight: 800; line-height: 1; letter-spacing: -.03em; overflow-wrap: anywhere }
+  .big.long { font-size: 10cqw }
+  p { font-size: 4.6cqw; opacity: .8 }
+  ol { list-style: none; padding: 0; display: grid; gap: 1em }
+  li { font-size: 6cqw; font-weight: 700; overflow-wrap: anywhere }
+  li small { display: block; font-size: 4cqw; font-weight: 400; opacity: .7 }
+</style>
+<main></main>
+<script src="wrapped.js"></script>
+<script>
+  // placeholder until recap.py has written wrapped.js
+  const W = window.WRAPPED || { year: "YEAR", machines: 3, sessions: 0, prompts: 0, days: 0, longest_streak: 0, busiest_day: [["DAY", 0]], peak_hour: [["0", 0]], weekdays: [["WEEKDAY", 0]],
+    projects: [["PROJECT 1", 0], ["PROJECT 2", 0], ["PROJECT 3", 0]], tools: [["TOOL 1", 0], ["TOOL 2", 0]], models: [["MODEL 1", 0], ["MODEL 2", 0]], tokens: 0 };
+  const num = (n) => Number(n).toLocaleString("en-US"), esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  const big = (title, value, note = "") => `<h2>${esc(title)}</h2><div class="big${String(value).length > 9 ? " long" : ""}">${esc(value)}</div><p>${esc(note)}</p>`;
+  const list = (title, rows, unit) => `<h2>${esc(title)}</h2><ol>${rows.map(([k, v]) => `<li>${esc(k)}<small>${num(v)} ${unit}</small></li>`).join("")}</ol>`;
+  const first = (rows) => rows[0] || ["-", 0];
+
+  // one line per card: change, remove, add
+  const CARDS = [
+    big("My year with coding agents", W.year, `${num(W.machines)} machines. 1 human.`),
+    big("Prompts", num(W.prompts), `in ${num(W.sessions)} sessions`),
+    list("Top projects", W.projects, "prompts"),
+    list("Top tools", W.tools, "prompts"),
+    list("Top models", W.models, "tokens"),
+    big("Busiest day", first(W.busiest_day)[0], `${num(first(W.busiest_day)[1])} prompts`),
+    big("Peak hour", `${first(W.peak_hour)[0]}:00`, `${num(first(W.peak_hour)[1])} prompts`),
+    big("Longest streak", `${num(W.longest_streak)} days`, `${num(W.days)} days in all`),
+    big("Tokens", num(W.tokens), "cached reads included, so not a cost"),
+  ];
+  let i = 0;
+  const show = (n) => { i = (n + CARDS.length) % CARDS.length; document.querySelector("main").innerHTML = CARDS[i]; };
+  window.recap = { go: show, count: CARDS.length };      // for screenshots and video export
+  addEventListener("click", () => show(i + 1));
+  addEventListener("keydown", (e) => show(i + (e.key === "ArrowLeft" ? -1 : 1)));
+  show(0);
+</script>
